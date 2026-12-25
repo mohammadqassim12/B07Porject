@@ -19,8 +19,6 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedList;
 import java.util.List;
 
 public class admin_create_course extends AppCompatActivity {
@@ -29,12 +27,6 @@ public class admin_create_course extends AppCompatActivity {
     private static int i;
     CheckBox checkFall, checkSummer, checkWinter;
     ArrayList<String> existingCourses = new ArrayList<>();
-    int wrongCount;
-    Boolean checked = false;
-
-    public List<String> setPrerequisites(String s){
-        return Arrays.asList(s.split(","));
-    }
 
     private void getIncomingIntent(){
         if(getIntent().hasExtra("courses")){
@@ -65,7 +57,7 @@ public class admin_create_course extends AppCompatActivity {
                 String courseNameInput = ((EditText) findViewById(R.id.edit_courseNameInput)).getText().toString();
 
                 String coursePrerequisiteInput = ((EditText) findViewById(R.id.prerequisitesInput)).getText().toString();
-                List<String> preList = new LinkedList<String>(setPrerequisites(coursePrerequisiteInput));
+                List<String> preList = Database_Input.parsePrerequisites(coursePrerequisiteInput);
 
                 checkFall = (CheckBox)findViewById(R.id.checkFall);
                 checkWinter = (CheckBox)findViewById(R.id.checkWinter);
@@ -89,33 +81,15 @@ public class admin_create_course extends AppCompatActivity {
                     sessionsList.add(false);
                 }
 
-                if(!checkFall.isChecked() && !checkSummer.isChecked() && !checkWinter.isChecked()) {
-                    Snackbar mySnackbar = Snackbar.make(view, "Please select at least one session", 5000);
-                    mySnackbar.show();
+                if(!Database_Input.isValidKey(courseCodeInput)) {
+                    Snackbar.make(view, "Please enter a course code without . # $ [ ] /", 5000).show();
+                } else if(existingCourses.contains(courseCodeInput)) {
+                    Snackbar.make(view, "A course with this code already exists", 5000).show();
+                } else if(!existingCourses.containsAll(preList)) {
+                    Snackbar.make(view, "Please enter a prerequisite from a course that exists", 5000).show();
+                } else if(!sessionsList.contains(true)) {
+                    Snackbar.make(view, "Please select at least one session", 5000).show();
                 } else {
-                    checked = true;
-                }
-
-                wrongCount = 0;
-
-                if(preList.get(0) != "") {
-                    for (String pre : preList) {
-                        if (!existingCourses.contains(pre)) {
-                            Snackbar mySnackbar = Snackbar.make(view, "Please enter a prerequisite from a course that exists", 5000);
-                            mySnackbar.show();
-                            preList.remove(pre);
-                            wrongCount += 1;
-                        }
-                    }
-                }
-
-                if(courseCodeInput.isEmpty()) {
-                    Snackbar mySnackbar = Snackbar.make(view, "Please enter a course code", 5000);
-                    mySnackbar.show();
-                }
-
-                if(!courseCodeInput.isEmpty() && wrongCount == 0 && checked) {
-//                    courses.child("Courses").child(courseId).child("Course Code").setValue(courseCodeInput);
                     courses.child("Courses").child(courseCodeInput).child("Course Name").setValue(courseNameInput);
                     courses.child("Courses").child(courseCodeInput).child("prerequisites").setValue(preList);
                     courses.child("Courses").child(courseCodeInput).child("sessionOffered").child("Fall").setValue(sessionsList.get(0));

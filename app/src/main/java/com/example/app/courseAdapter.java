@@ -89,7 +89,7 @@ public class courseAdapter extends RecyclerView.Adapter<courseAdapter.ViewHolder
             @Override
             public void onClick(View view) {
                 String deletedCourse = localDataSet.get(position);
-                myRef.addValueEventListener(new ValueEventListener() {
+                myRef.addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(DataSnapshot dataSnapshot) {
                         for(DataSnapshot childSnapshot: dataSnapshot.getChildren()) {

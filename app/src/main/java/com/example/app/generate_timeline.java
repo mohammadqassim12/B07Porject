@@ -122,7 +122,7 @@ public class generate_timeline extends AppCompatActivity {
                                 Log.d("test2", course);
                                 if (!course.matches("")) { //these conditions only concern inputs that aren't empty
                                     //empty courses will crash app so make sure to filter them out
-                                    if (!snapshot.child("Courses").child(course).exists()) {
+                                    if (!Database_Input.isValidKey(course) || !snapshot.child("Courses").child(course).exists()) {
                                         Log.d("test3", "not a valid course");
                                         Snackbar message = Snackbar.make(view, "At least one of the input courses is not offered :'(", 5000);
                                         message.show();
@@ -134,21 +134,16 @@ public class generate_timeline extends AppCompatActivity {
                                             message.show();
                                             x[0] = -1; //course has already been completed by student, notify them and end
 
-                                    }else if (snapshot.child("User Database").child(Student_id).child("Completed Courses").exists()) {
+                                    } else {
                                         for (DataSnapshot snap : snapshot.child("Courses").child(course).child("prerequisites").getChildren()) {
-                                            if (!snapshot.child("User Database").child(Student_id).child("Completed Courses").child(snap.getValue().toString()).exists()) {
+                                            String prerequisite = snap.getValue().toString();
+                                            if (!prerequisite.isEmpty() && !snapshot.child("User Database").child(Student_id).child("Completed Courses").child(prerequisite).exists()) {
                                                 Log.d("test3", "missing pre");
                                                 Snackbar message = Snackbar.make(view, "Prerequisite of one or more of the input courses is not taken", 5000);
                                                 message.show();
                                                 x[0] = -1;
                                                 break; //prerequisite was found that student has not completed, notify them and end
                                             }
-                                        }
-                                    }else if (!snapshot.child("User Database").child(Student_id).child("Completed Courses").exists()) {
-                                        if(!(snapshot.child("Courses").child(course).child("prerequisites").child("0").getValue().toString().isEmpty())) {
-                                            Snackbar message = Snackbar.make(view, "Prerequisite of one or more of the input courses is not taken", 5000);
-                                            message.show();
-                                            x[0] = -1;
                                         }
                                     }
                                 }

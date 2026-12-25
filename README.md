@@ -19,6 +19,8 @@ It is written in Java and stores its data in a Firebase Realtime Database.
 
 Open the folder in Android Studio and add your own `app/google-services.json` from a Firebase project with a Realtime Database. The build files are from 2022 and have not been updated since.
 
+Run the unit tests with `./gradlew testDebugUnitTest`.
+
 ## Limits
 
 This is a student project and should not be used with real accounts. Passwords are stored as plain text in the database, and any ID that starts with "a" becomes an admin. Firebase Authentication would be the way to fix both.

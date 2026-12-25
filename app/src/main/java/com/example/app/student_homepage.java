@@ -119,6 +119,10 @@ public class student_homepage extends AppCompatActivity {
         confirm_course_click.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                if (!Database_Input.isValidKey(add_comp_course.getText().toString())) {
+                    Snackbar.make(view, "Course does not exist", 3000).show();
+                    return;
+                }
                 database.addListenerForSingleValueEvent(new ValueEventListener() {
                     @Override
                     public void onDataChange(DataSnapshot dataSnapshot) {

@@ -47,6 +47,14 @@ public class signup extends AppCompatActivity {
                 EditText confirmation = findViewById(R.id.editTextTextPersonName5);
                 //this takes in the pointer and converts it to a text and then to a string
                 String ID = ID_num_in.getText().toString();
+                if (!Database_Input.isValidKey(ID)) {
+                    Snackbar.make(v, "Invalid ID. ID must not be empty or contain . # $ [ ] /", 5000).show();
+                    return;
+                }
+                if (password_in.getText().toString().isEmpty()) {
+                    Snackbar.make(v, "Please enter a password", 2000).show();
+                    return;
+                }
                 boolean acceptable_ID = ID.charAt(0) == 'a' || ID.charAt(0) == 's';
                 DatabaseReference User_Data = FirebaseDatabase.getInstance().getReference("User Database");
                 DatabaseReference User_Node = User_Data.child(ID);
