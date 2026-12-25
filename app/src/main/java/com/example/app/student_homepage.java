@@ -59,7 +59,6 @@ public class student_homepage extends AppCompatActivity {
 
     public void getIncomingIntent() {
         if (getIntent().hasExtra("studentID")) {
-            Log.d("ur gay",getIntent().getStringExtra("studentID") );
             studentID = getIntent().getStringExtra("studentID");
         }
     }
