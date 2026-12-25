@@ -1,36 +1,41 @@
 package com.example.app.Login_Pkg;
 
-import static android.content.Context.MODE_PRIVATE;
-
-import android.app.Activity;
-import android.content.Context;
-import android.content.SharedPreferences;
-
-import com.google.android.gms.common.util.SharedPreferencesUtils;
-import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseReference;
-
 public class Login_Presenter {
     public String Username;
     private String Password;
     private int ErrorCode;
-    public SharedPreferences pref;
-    public SharedPreferences.Editor edit;
+    private final Login_Model model;
+    private final Login_View view;
     //Constructor
-    public Login_Presenter(Context login_con, String U_in, String P_in)
+    public Login_Presenter(Login_Model model, Login_View view, String U_in, String P_in)
     {
+        this.model = model;
+        this.view = view;
         Username = U_in;
         Password = P_in;
-        pref = login_con.getSharedPreferences("myPreferences", Context.MODE_PRIVATE);
-        edit = pref.edit();
     }
-    //Since this calls the Login_Model, this would be tested on an Integration Test, not a JUnit test
-    public String getDatabaseValue()
+    //Waits for the database to answer before deciding which page to open
+    public void logIn()
     {
-        Login_Model model = new Login_Model(pref, edit);
-        model.Password_Error_Searching(Username);
-        System.out.println(pref.getString("Password", null));
-        return pref.getString("Password", null);
+        model.findPassword(Username, new Login_Model.Password_Listener() {
+            @Override
+            public void onPassword(String databasePassword) {
+                if (ErrorExists(databasePassword)) {
+                    view.showMessage(createMessage());
+                }
+                else if (checkAdmin()) {
+                    view.openAdminHome();
+                }
+                else {
+                    view.openStudentHome(Username);
+                }
+            }
+
+            @Override
+            public void onFailure() {
+                view.showMessage("Could not reach the database, please try again");
+            }
+        });
     }
     //returns True if an error exists in the user input, false o/w
     public boolean ErrorExists(String s) {

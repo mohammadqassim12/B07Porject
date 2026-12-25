@@ -1,70 +1,48 @@
 package com.example.app.Login_Pkg;
 
-import android.content.Context;
-import android.content.Intent;
-import android.content.SharedPreferences;
-import android.content.res.Resources;
-
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
-
-import com.example.app.R;
-import com.example.app.admin_home;
-import com.example.app.student_homepage;
-import android.app.Activity;
-import android.provider.ContactsContract;
-
-import com.google.android.material.snackbar.Snackbar;
+import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.database.DataSnapshot;
-import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseException;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
+
+import java.util.concurrent.TimeUnit;
 
 public class Login_Model {
+    private static final int TIMEOUT_SECONDS = 10;
+
+    public interface Password_Listener {
+        void onPassword(String password);
+        void onFailure();
+    }
+
     public DatabaseReference DB_ref;
-    SharedPreferences preference;
-    SharedPreferences.Editor editor;
-    public Login_Model(SharedPreferences s, SharedPreferences.Editor e)
+
+    public Login_Model()
     {
-        preference = s;
-        editor = e;
         DB_ref = FirebaseDatabase.getInstance().getReference("User Database");
     }
 
-    public void Password_Error_Searching(String Username) {
-        DatabaseReference user_key = DB_ref.child(Username);
-
-        user_key.addListenerForSingleValueEvent(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                if (snapshot.exists())
-                {
-                    DatabaseReference pass_key = user_key.child("password");
-                    pass_key.addListenerForSingleValueEvent(new ValueEventListener() {
-                        @Override
-                        public void onDataChange(@NonNull DataSnapshot snapshot) {
-                            editor.putString("Password", snapshot.getValue().toString());
-                            editor.apply();
-                        }
-
-                        @Override
-                        public void onCancelled(@NonNull DatabaseError error) {
-                        }
-                    });
-                }
-                else
-                {
-                    editor.putString("Password", null);
-                    editor.apply();
-                }
+    //Gives null to the listener when the user does not exist
+    public void findPassword(String Username, Password_Listener listener) {
+        DatabaseReference pass_key;
+        try {
+            pass_key = DB_ref.child(Username).child("password");
+        } catch (DatabaseException e) {
+            //Firebase does not allow characters like '.' in a key, so no user can have this ID
+            listener.onPassword(null);
+            return;
+        }
+        Task<DataSnapshot> answer = Tasks.withTimeout(pass_key.get(), TIMEOUT_SECONDS, TimeUnit.SECONDS);
+        answer.addOnCompleteListener(task -> {
+            if (task.isSuccessful()) {
+                Object password = task.getResult().getValue();
+                listener.onPassword(password == null ? null : password.toString());
             }
-
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-
+            else {
+                listener.onFailure();
             }
         });
-
     }
 }
