@@ -5,6 +5,14 @@ An Android app that helps students plan which courses to take. It was a team pro
 - Students keep a list of the courses they have completed. They enter up to six courses they want to take, and the app checks the prerequisites and sorts the courses into fall, winter and summer.
 - Admins add, edit and delete courses, with their prerequisites and the sessions they are offered in.
 
+![Login, completed courses, wanted courses and the finished plan](docs/screenshots/student.png)
+
+A student logs in, sees the courses they have completed, enters the ones they want, and gets a plan by term.
+
+<p><img src="docs/screenshots/admin.png" alt="Admin course list with edit and delete buttons" width="260"></p>
+
+An admin manages the course list. The people and courses in these pictures are sample data in a local test database.
+
 It is written in Java and stores its data in a Firebase Realtime Database.
 
 ## Try it
