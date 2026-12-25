@@ -3,118 +3,72 @@ package com.example.app;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.when;
+
+import android.content.Context;
+import android.content.SharedPreferences;
 
 import com.example.app.Login_Pkg.Login_Presenter;
 
-
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 
 @RunWith(MockitoJUnitRunner.class)
 public class LoginPresenterUnitTests {
     @Mock
-    
+    private Context context;
+    @Mock
+    private SharedPreferences preferences;
+    @Mock
+    private SharedPreferences.Editor editor;
 
-
-    @Test
-    public void constructTest() {
-        //Construct a logic tester, then ensure that the username and password are set and equal the input
-        Login_Presenter logic_tester = new Login_Presenter("UwU", "RawrXDNuzzle");
-        assertEquals(logic_tester.Username, "UwU");
-        assertEquals("RawrXDNuzzle", logic_tester.getPassword());
+    @Before
+    public void setUp() {
+        when(context.getSharedPreferences("myPreferences", Context.MODE_PRIVATE)).thenReturn(preferences);
+        when(preferences.edit()).thenReturn(editor);
     }
- //   @Test
-    public void DataBaseRefTest() {
-        //MOCKQUITO!!! Create a new user in the database with UserID "OwO" for purposes of testing
-        // and make sure the getDatabasePassword method can get that reference
-        Login_Presenter logic = new Login_Presenter("OwO", "Please Work");
-        assertTrue(logic.errorExists());
-        assertEquals(logic.ErrorCode, 1);
+
+    private Login_Presenter createPresenter(String username, String password) {
+        return new Login_Presenter(context, username, password);
     }
 
     @Test
-    public void checkAdminTest() {
-        Login_Presenter logic = new Login_Presenter("aaaaaaaaaaaa", "pppppppppp");
-        assertTrue(logic.checkAdmin());
+    public void constructorSetsUsernameAndPreferences() {
+        Login_Presenter presenter = createPresenter("s1001", "secret");
+        assertEquals("s1001", presenter.Username);
+        assertEquals(preferences, presenter.pref);
+        assertEquals(editor, presenter.edit);
     }
+
     @Test
-    public void checkAdminTestFalse()
-    {
-        Login_Presenter logic = new Login_Presenter("waaaaaaaaaaa", "pppppppppp");
-        assertFalse(logic.checkAdmin());
+    public void usernameStartingWithAIsAdmin() {
+        assertTrue(createPresenter("a1001", "secret").checkAdmin());
     }
+
     @Test
-    public void createMessageForUserNotExist() {
-        Login_Presenter logic = new Login_Presenter(":P", "1776");
-        logic.ErrorCode = 1;
-        assertEquals("This User ID does not exist", logic.createMessage());
+    public void usernameWithALaterIsNotAdmin() {
+        assertFalse(createPresenter("sa1001", "secret").checkAdmin());
     }
+
     @Test
-    public void createMessageForPasswordWrong()
-    {
-        Login_Presenter logic = new Login_Presenter("XD", "I forgor");
-        logic.ErrorCode = 2;
-        assertEquals("The password is incorrect", logic.createMessage());
+    public void matchingPasswordHasNoError() {
+        assertFalse(createPresenter("s1001", "secret").ErrorExists("secret"));
     }
-    //In order to test the errorExists function with Mockquito style, we need to override the function
-    //so that we pretend we have already read a value from the database instead of actually reading
-    //it
+
     @Test
-    public void testErrorExistsNoError()
-    {
-        Login_Presenter logic = new Login_Presenter("Coolio", "Eyyyyyyyyyyy") {
-            @Override
-            public void setErrorCode() {
-                String Password = this.getPassword();
-                checkForErrors calling_method = new checkForErrors()
-                {
-                    @Override
-                    public void errorCheck(String s) {
-                        if (s == null) {
-                            ErrorCode = 1;
-                        }
-                        if (s.equals(logic.Password)) {
-                            ErrorCode = 0;
-                        } else {
-                            ErrorCode = 2;
-                        }
-                    }
-                };
-                //This is our pretended read value
-                calling_method.errorCheck("Eyyyyyyyyyyy");
-            }
-        };
-        assertFalse(logic.ErrorExists());
+    public void missingUserHasError() {
+        Login_Presenter presenter = createPresenter("s1001", "secret");
+        assertTrue(presenter.ErrorExists(null));
+        assertEquals("This User ID does not exist", presenter.createMessage());
     }
+
     @Test
-    public void testErrorExistsUserNotExist()
-    {
-        Login_Presenter logic = new Login_Presenter("Coolio", "Eyyyyyyyyyyy") {
-            @Override
-            public boolean errorExists() {
-                //This is our pretended read value
-                String Password;
-                checkForErrors calling_method = new checkForErrors()
-                {
-                    @Override
-                    public void errorCheck(String s) {
-                        if (s == null) {
-                            ErrorCode = 1;
-                        }
-                        if (s.equals(Password)) {
-                            ErrorCode = 0;
-                        } else {
-                            ErrorCode = 2;
-                        }
-                    }
-                };
-                return ErrorCode != 0;
-            }
-        };
-        assertFalse(logic.errorExists());
+    public void wrongPasswordHasError() {
+        Login_Presenter presenter = createPresenter("s1001", "secret");
+        assertTrue(presenter.ErrorExists("different"));
+        assertEquals("The password is incorrect", presenter.createMessage());
     }
 }
-
-

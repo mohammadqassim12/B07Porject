@@ -6,13 +6,11 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import androidx.appcompat.app.AppCompatActivity;
-
 import com.google.android.gms.common.util.SharedPreferencesUtils;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseReference;
 
-public class Login_Presenter extends AppCompatActivity {
+public class Login_Presenter {
     public String Username;
     private String Password;
     private int ErrorCode;
